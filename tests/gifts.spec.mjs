@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-const expectedNames = ['Lavarropas', 'Microondas', 'Anafe', 'Plancha para ropa', 'Horno eléctrico', 'Pava eléctrica', 'Sillas Tulip negras', 'Tostadora', 'Juego de sábanas', 'Tender', 'Aporte para luna de miel'];
+const expectedNames = ['Lavarropas', 'Heladera', 'Microondas', 'Anafe', 'Plancha para ropa', 'Horno eléctrico', 'Pava eléctrica', 'Sillas Tulip negras', 'Tostadora', 'Juego de sábanas', 'Tender', 'Aporte para luna de miel'];
 const reserve = (request, gift, name) => request.post('/api/regalos', { data: { gift, name } });
 async function login(request) {
   const response = await request.post('/api/admin/session', { data: { username: 'admin', password: '123' } });
@@ -21,14 +21,14 @@ test('lista final, compatibilidad con reservas anteriores y privacidad pública'
 });
 
 test('valida datos y evita que dos invitados reserven el mismo regalo', async ({ request }) => {
-  for (const data of [null, {}, { gift: 'heladera', name: 'Ana' }, { gift: 'tender', name: '   ' }, { gift: 'tender', name: 'A'.repeat(101) }, { gift: '__proto__', name: 'Ana' }]) {
+  for (const data of [null, {}, { gift: 'regalo-inexistente', name: 'Ana' }, { gift: 'tender', name: '   ' }, { gift: 'tender', name: 'A'.repeat(101) }, { gift: '__proto__', name: 'Ana' }]) {
     expect((await request.post('/api/regalos', { data })).status()).toBe(400);
   }
   expect((await request.post('/api/regalos', { data: '{broken', headers: { 'Content-Type': 'application/json' } })).status()).toBe(400);
   const responses = await Promise.all(Array.from({ length: 8 }, (_, index) => reserve(request, 'lavarropas', `Invitado ${index}`)));
   expect(responses.filter(response => response.status() === 201)).toHaveLength(1);
   expect(responses.filter(response => response.status() === 409)).toHaveLength(7);
-  const others = ['anafe', 'horno-electrico', 'pava-electrica', 'sillas-tulip-negras', 'tostadora', 'juego-de-sabanas'];
+  const others = ['heladera', 'anafe', 'horno-electrico', 'pava-electrica', 'sillas-tulip-negras', 'tostadora', 'juego-de-sabanas'];
   const saved = await Promise.all(others.map(gift => reserve(request, gift, `Invitado de ${gift}`)));
   expect(saved.every(response => response.status() === 201)).toBe(true);
   const { gifts } = await (await request.get('/api/regalos')).json();
@@ -71,7 +71,7 @@ test('reserva desde el celular, mantiene luna de miel disponible y muestra los n
   page.on('pageerror', error => errors.push(error.message));
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto('/#regalos');
-  await expect(page.locator('.giftList li')).toHaveCount(11);
+  await expect(page.locator('.giftList li')).toHaveCount(expectedNames.length);
   await page.getByRole('button', { name: 'Anotarme para Plancha para ropa', exact: true }).click();
   await page.getByLabel('Tu nombre y apellido').fill('  Lucía Pérez  ');
   await page.getByRole('button', { name: 'Anotarme', exact: true }).click();
@@ -100,7 +100,7 @@ test('reserva desde el celular, mantiene luna de miel disponible y muestra los n
   await expect(page.getByRole('main').getByRole('alert')).toContainText('incorrectos');
   await page.getByLabel('Contraseña', { exact: true }).fill('123');
   await page.getByRole('button', { name: 'Ingresar', exact: true }).click();
-  await expect(page.locator('.adminGift')).toHaveCount(11);
+  await expect(page.locator('.adminGift')).toHaveCount(expectedNames.length);
   await expect(page.getByText('Lucía Pérez', { exact: true })).toBeVisible();
   const honeymoon = page.locator('.adminGift').filter({ has: page.getByRole('heading', { name: 'Aporte para luna de miel' }) });
   await expect(honeymoon).toContainText('María del Viaje');

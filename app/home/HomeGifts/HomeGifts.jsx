@@ -127,7 +127,6 @@ export const HomeGifts = () => {
             </li>;
           })}
         </ul>
-        <p className="honeymoonNote">Para la luna de miel pueden anotarse todas las personas que quieran.</p>
         <p className="reservationStatus" role="status">{success}</p>
         {loadError && <div className="giftLoadError"><p role="alert">{loadError}</p><button type="button" onClick={() => loadGifts()} disabled={loading}>Reintentar</button></div>}
       </div>

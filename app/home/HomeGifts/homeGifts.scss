@@ -21,7 +21,6 @@
   .reserveGift { display: flex; flex-shrink: 0; align-items: center; gap: 4px; justify-content: center; margin-left: auto; border: 1px solid var(--brown); padding: 8px 6px; border-radius: 4px; background: transparent; color: inherit; min-width: 103px; min-height: 36px; font-family: inherit; font-size: inherit; letter-spacing: inherit; line-height: 1; cursor: pointer; transition: color 180ms, background 180ms; &:hover:not(:disabled) { background: var(--brown); color: var(--cream); } }
   .giftOccupied .giftName { text-decoration: line-through; }
   .reservationStatus { text-align: center; margin-top: 12px; font-size: 16px; }
-  .honeymoonNote { margin-top: 18px; font-size: 17px; line-height: 1.4; text-align: center; font-style: italic; }
   .giftLoadError { margin-top: 16px; text-align: center; font-size: 18px; button { margin-top: 8px; padding: 6px 18px; border: 1px solid var(--brown); border-radius: 16px; background: transparent; cursor: pointer; } }
   button:disabled { opacity: 0.6; cursor: default; }
   .giftDialog label { display: block; margin-top: 20px; font-size: 19px; }
