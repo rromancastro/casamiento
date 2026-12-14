@@ -7,7 +7,7 @@ import { Reveal } from '@/app/components/Reveal/Reveal';
 import { gifts as giftCatalog } from '@/lib/gifts';
 import './homeGifts.scss';
 
-const alias = 'ROMANYMICA.BODA';
+const alias = 'ROMANYMICA.REGALOS';
 
 export const HomeGifts = () => {
   const [copyStatus, setCopyStatus] = useState('');
